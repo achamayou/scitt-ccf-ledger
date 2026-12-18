@@ -7,6 +7,24 @@ Signature envelopes (payloads) must be COSE_Sign1 structures as defined in [RFC 
 - [pyscitt Python CLI](../../pyscitt/) can be used to create signature envelopes with the `did:x509` issuer format. There is an example use in the [claim generator demo script](../transparency-service-poc/2-claim-generator.sh)
 - [CoseSignTool](https://github.com/microsoft/CoseSignTool) is a cross-compiled CLI tool that can create `did:x509` signature envelopes that will work with the Transparency Service.
 
+## Example using GitHub Actions and Fulcio
+
+Manually run **Build and test** with `fulcio_samples` enabled to generate two
+COSE_Sign1 test statements instead of running CI. This publishes the workflow
+identity in Sigstore's public certificate transparency log. The runner generates
+an ephemeral P-256 key, obtains a Fulcio certificate, and signs the payloads
+directly with `pyscitt`. Only the `.cose` files are uploaded, not the key.
+
+```bash
+gh workflow run build-test.yml -R OWNER/REPO --ref BRANCH -f fulcio_samples=true
+gh run download RUN_ID -R OWNER/REPO -n fulcio-statements -D out
+```
+
+Each statement has a protected `x5chain` and a CWT issuer. The issuer printed
+by the job pins the production Fulcio root and the GitHub Actions OIDC issuer,
+not a specific repository or workflow. Use it only for testing. This example
+does not log the statements in Rekor or produce Sigstore bundles.
+
 ## Example using CoseSignTool
 
 ### Install CoseSignTool
