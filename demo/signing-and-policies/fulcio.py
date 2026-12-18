@@ -1,7 +1,7 @@
 # Copyright (c) Microsoft Corporation.
 # Licensed under the MIT License.
 
-"""Create two SCITT statements with one ephemeral GitHub Actions identity."""
+"""Create SCITT statements with one ephemeral GitHub Actions identity."""
 
 import base64
 import os
@@ -56,19 +56,18 @@ def main() -> None:
     issuer = (
         f"did:x509:0:sha256:{FULCIO_ROOT}::fulcio:issuer:{quote(OIDC_ISSUER, safe='')}"
     )
-    signer = crypto.Signer(
-        key.private_bytes(
-            serialization.Encoding.PEM,
-            serialization.PrivateFormat.PKCS8,
-            serialization.NoEncryption(),
-        ).decode("ascii"),
-        issuer=issuer,
-        x5c=chain,
-    )
-    print(f"CWT issuer: {issuer}")
+    repository = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}"
+    repo_issuer = f"{issuer}::fulcio:source-repository-uri:{quote(repository, safe='')}"
+    private_key = key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    ).decode("ascii")
     out = Path("out")
     out.mkdir(exist_ok=True)
-    for number in (1, 2):
+    for number, did in enumerate((issuer, issuer, repo_issuer), start=1):
+        print(f"Sample {number} CWT issuer: {did}")
+        signer = crypto.Signer(private_key, issuer=did, x5c=chain)
         subject = f"urn:scitt:example:{number}"
         statement = crypto.sign_json_statement(
             signer,

@@ -9,7 +9,7 @@ Signature envelopes (payloads) must be COSE_Sign1 structures as defined in [RFC 
 
 ## Example using GitHub Actions and Fulcio
 
-Manually run **Build and test** with `fulcio_samples` enabled to generate two
+Manually run **Build and test** with `fulcio_samples` enabled to generate three
 COSE_Sign1 test statements instead of running CI. This publishes the workflow
 identity in Sigstore's public certificate transparency log. The runner generates
 an ephemeral P-256 key, obtains a Fulcio certificate, and signs the payloads
@@ -21,8 +21,9 @@ gh run download RUN_ID -R OWNER/REPO -n fulcio-statements -D out
 ```
 
 Each statement has a protected `x5chain` and a CWT issuer. The issuer printed
-by the job pins the production Fulcio root and the GitHub Actions OIDC issuer,
-not a specific repository or workflow. Use it only for testing. This example
+by the job pins the production Fulcio root and the GitHub Actions OIDC issuer.
+Sample 3 also pins the repository using `::fulcio:source-repository-uri:`.
+None of the samples restrict the workflow. Use them only for testing. This example
 does not log the statements in Rekor or produce Sigstore bundles.
 
 ## Example using CoseSignTool
